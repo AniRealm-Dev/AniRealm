@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Google Font import — must live in CSS for Next.js font optimization */
+/* ── Custom scrollbar (cross-browser) ─────────────────────────── */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: rgba(255,255,255,0.04); }
+::-webkit-scrollbar-thumb  { background: #6c5ce7; border-radius: 10px; }
+
+/* ── Force dark autofill ───────────────────────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #1a1a1a inset !important;
+  transition: background-color 5000s;
+}
+
+/* ── No-scroll utility ─────────────────────────────────────────── */
+.no-scroll { overflow: hidden !important; }
