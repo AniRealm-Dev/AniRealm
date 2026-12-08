@@ -7,14 +7,8 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000,   // 5 min: re-use cache between route navigations
       gcTime:    15 * 60 * 1000,  // 15 min: keep unused data in memory
-      retry: (failureCount, error: unknown) => {
-        // Back off on Jikan 429 rate-limit responses — up to 3 retries
-        if (error instanceof Error && error.message.includes('429')) {
-          return failureCount < 3;
-        }
-        return false;
-      },
-      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30_000),
+      // A 429 must wait for a user retry so provider Retry-After is respected.
+      retry: false,
     },
   },
 });

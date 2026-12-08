@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { SortMode } from '@/types/jikan';
+import type { MediaKind, SortMode } from '@/types/jikan';
 
 // ─── Toast ───────────────────────────────────────────────────────────────────
 export interface ToastMessage {
@@ -32,7 +32,9 @@ interface AppState {
 
   // Detail modal
   detailItem: number | null;   // mal_id of currently open detail modal
-  openDetail: (id: number) => void;
+  detailProviderId: string | null;
+  detailKind: MediaKind;
+  openDetail: (id: number, kind?: MediaKind, providerId?: string) => void;
   closeDetail: () => void;
 }
 
@@ -61,6 +63,8 @@ export const useAppStore = create<AppState>((set) => ({
   closeAuthModal: () => set({ authModalOpen: false }),
 
   detailItem:  null,
-  openDetail:  (id) => set({ detailItem: id }),
-  closeDetail: () => set({ detailItem: null }),
+  detailProviderId: null,
+  detailKind: 'anime',
+  openDetail:  (id, kind = 'anime', providerId = undefined) => set({ detailItem: id, detailKind: kind, detailProviderId: providerId ?? null }),
+  closeDetail: () => set({ detailItem: null, detailProviderId: null }),
 }));

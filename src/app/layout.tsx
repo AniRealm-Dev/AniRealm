@@ -6,8 +6,8 @@ import { SplashScreen } from '@/components/layout/SplashScreen';
 import { ToastHost }    from '@/components/ui/Toast';
 
 export const metadata: Metadata = {
-  title: 'AniRealm | Ultimate Experience',
-  description: 'Explore the ultimate anime and manga experience at AniRealm.',
+  title: 'AniRealm | Anime, Manga & Novel Discovery',
+  description: 'Discover anime, manga, and novels and build your personal collection on AniRealm.',
   openGraph: { title: 'AniRealm', description: 'Anime & Manga. Elevated.' },
 };
 
@@ -23,17 +23,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-bg-deep text-white overflow-x-hidden">
         <Providers>
-          {/* Ambient background layers */}
-          <div className="fixed inset-0 -z-20 bg-[radial-gradient(circle_at_15%_15%,#2d244d_0%,#050505_60%)]" aria-hidden />
-          <div className="fixed inset-0 -z-10 opacity-[0.02] bg-[url('/noise.svg')] pointer-events-none" aria-hidden />
-
           <SplashScreen />
+          {/* Ambient background layers */}
+          <div className="fixed inset-0 -z-20 bg-[radial-gradient(ellipse_at_18%_10%,rgba(120,120,130,0.13),transparent_34%),linear-gradient(145deg,#171719_0%,#09090b_52%,#050506_100%)]" aria-hidden />
+          <div className="fixed inset-0 -z-10 opacity-[0.018] bg-[url('/noise.svg')] pointer-events-none" aria-hidden />
 
           {/* Shell */}
           <Sidebar />
-          <div className="ml-0 md:ml-20 w-full md:w-[calc(100%-80px)] px-[4%] md:px-[5%] py-10 pb-36 md:pb-10">
+          <a href="#main-content" className="sr-only fixed left-4 top-4 z-[2000] rounded-lg bg-violet-500 px-4 py-3 font-semibold text-white focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-white">Skip to content</a>
+          <main id="main-content" tabIndex={-1} className="site-main min-h-screen px-4 pb-28 pt-5 outline-none sm:px-6 sm:pt-7 lg:px-8 lg:pb-10 2xl:px-10">
             {children}
-          </div>
+          </main>
 
           {/* Global overlays */}
           <ToastHost />

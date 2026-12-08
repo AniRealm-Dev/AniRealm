@@ -1,2 +1,7 @@
-import { redirect } from 'next/navigation';
-export default function Home() { redirect('/anime'); }
+import { HomeDiscoveryPage } from '@/components/media/HomeDiscoveryPage';
+
+export const metadata = { title: 'AniRealm — Discover anime, manga & novels' };
+
+export default function Home() {
+  return <HomeDiscoveryPage />;
+}

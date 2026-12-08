@@ -19,17 +19,18 @@ export function GenreTags() {
   return (
     <nav
       aria-label="Genre Filters"
-      className="flex gap-2.5 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex gap-2 overflow-x-auto pb-4 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2.5"
     >
       {GENRES.map(({ id, label }) => (
         <button
           key={label}
           onClick={() => setGenre(id)}
+          aria-pressed={genre === id}
           className={`
-            px-5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border transition-all duration-300
+            whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 sm:px-5 sm:text-sm motion-reduce:transition-none
             ${genre === id
-              ? 'bg-primary text-white border-primary'
-              : 'bg-glass text-neutral-400 border-white/5 hover:bg-primary hover:text-white hover:border-primary'
+              ? 'border-violet-300/35 bg-violet-300/15 text-violet-100 shadow-[inset_0_0_0_1px_rgba(196,181,253,0.04)]'
+              : 'border-white/[0.09] bg-white/[0.025] text-neutral-400 hover:border-violet-300/25 hover:bg-white/[0.06] hover:text-white'
             }
           `}
         >

@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      // The browser reads only its own profile document and updates only the
+      // collection field. Username and email changes are server-managed.
+      allow get: if owns(uid);
+      allow list: if false;
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['username', 'email', 'collection', 'createdAt'])
+        && request.resource.data.keys().hasAny(['collection'])
+        && request.resource.data.collection is list
+        && (!request.resource.data.keys().hasAny(['username'])
+          || (request.resource.data.username is string && request.resource.data.username.size() <= 256))
+        && (!request.resource.data.keys().hasAny(['email'])
+          || (request.resource.data.email is string && request.resource.data.email.size() <= 320))
+        && (!request.resource.data.keys().hasAny(['createdAt'])
+          || request.resource.data.createdAt is int);
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collection'])
+        && request.resource.data.collection is list;
+      allow delete: if false;
+    }
+
+    match /usernames/{username} {
+      // Username lookup and claim writes use authenticated server routes.
+      // Deny client reads so legacy claim documents cannot expose stored emails.
+      allow get: if false;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

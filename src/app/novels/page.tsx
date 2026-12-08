@@ -1,7 +1,7 @@
-import { MediaPageView } from '@/components/media/MediaPageView';
+import { MediaCatalogPage } from '@/components/media/MediaCatalogPage';
 
-export const metadata = { title: 'AniRealm — Novels' };
+export const metadata = { title: 'AniRealm — Discover Novels' };
 
 export default function NovelsPage() {
-  return <MediaPageView defaultMode="top/manga?type=novel" title="Top Novels" />;
+  return <MediaCatalogPage kind="lightnovel" title="Discover Novels" primaryMode="top/lightnovel" popularMode="popular/lightnovel" />;
 }

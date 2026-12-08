@@ -53,8 +53,15 @@ export type MediaKind = 'anime' | 'manga';
 
 export interface JikanAnime {
   mal_id: number;
+  /** Provider-qualified stable ID; optional for legacy saved entries. */
+  provider_id?: string;
+  /** Explicit media kind; absent only on legacy locally saved records. */
+  media_kind?: MediaKind;
+  score_source?: 'Kitsu' | 'AniList';
   url: string;
   images: JikanImages;
+  /** Optional wide artwork from the catalog provider, used for featured banners. */
+  backdrop_url?: string | null;
   trailer: JikanTrailer;
   title: string;
   title_english: string | null;
@@ -80,8 +87,15 @@ export interface JikanAnime {
 
 export interface JikanManga {
   mal_id: number;
+  /** Provider-qualified stable ID; optional for legacy saved entries. */
+  provider_id?: string;
+  /** Explicit media kind; absent only on legacy locally saved records. */
+  media_kind?: MediaKind;
+  score_source?: 'Kitsu' | 'AniList';
   url: string;
   images: JikanImages;
+  /** Optional wide artwork from the catalog provider, used for featured banners. */
+  backdrop_url?: string | null;
   title: string;
   title_english: string | null;
   type: MediaType | null;
@@ -101,10 +115,11 @@ export type JikanMedia = JikanAnime | JikanManga;
 
 // ─── API Response Wrappers ────────────────────────────────────────────────────
 export interface JikanPagination {
-  last_visible_page: number;
+  last_visible_page: number | null;
   has_next_page: boolean;
   current_page: number;
-  items: { count: number; total: number; per_page: number };
+  next_page: number | null;
+  items: { count: number; total: number | null; per_page: number };
 }
 
 export interface JikanListResponse<T> {
@@ -117,7 +132,14 @@ export interface JikanSingleResponse<T> {
 }
 
 // ─── Query Params ─────────────────────────────────────────────────────────────
-export type SortMode = 'top/anime' | 'top/manga' | 'top/manga?type=novel' | 'seasons/now';
+export type SortMode =
+  | 'top/anime'
+  | 'popular/anime'
+  | 'top/manga'
+  | 'popular/manga'
+  | 'top/lightnovel'
+  | 'popular/lightnovel'
+  | 'seasons/now';
 
 export interface MediaQueryParams {
   mode: SortMode;

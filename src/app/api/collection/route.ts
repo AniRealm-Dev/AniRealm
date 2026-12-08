@@ -1,8 +1,7 @@
 // Server-side collection read — used for SSR pre-population or edge workers.
 // Requires a valid Firebase ID token in the Authorization header.
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminDb } from '@/lib/firebaseAdmin';
-import { getAuth } from 'firebase-admin/auth';
+import { getAdminAuth, getAdminDb } from '@/lib/firebaseAdmin';
 
 function privateJson(body: unknown, status = 200) {
   return NextResponse.json(body, {
@@ -12,16 +11,33 @@ function privateJson(body: unknown, status = 200) {
 }
 
 export async function GET(req: NextRequest) {
-  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+  const authorization = req.headers.get('Authorization')?.trim() ?? '';
+  const token = /^Bearer\s+(\S+)$/i.exec(authorization)?.[1];
   if (!token) return privateJson({ error: 'Unauthorized' }, 401);
 
+  let adminAuth: ReturnType<typeof getAdminAuth>;
+  let adminDb: ReturnType<typeof getAdminDb>;
   try {
-    const decoded = await getAuth().verifyIdToken(token);
-    const adminDb = getAdminDb();
-    const snap    = await adminDb.collection('users').doc(decoded.uid).get();
-    if (!snap.exists) return privateJson({ collection: [] });
-    return privateJson({ collection: snap.data()?.collection ?? [] });
+    adminAuth = getAdminAuth();
+    adminDb = getAdminDb();
   } catch {
-    return privateJson({ error: 'Invalid token' }, 401);
+    return privateJson({ error: 'Collection service is temporarily unavailable.' }, 503);
+  }
+
+  let uid: string;
+  try {
+    const decoded = await adminAuth.verifyIdToken(token, true);
+    uid = decoded.uid;
+  } catch {
+    return privateJson({ error: 'Unauthorized' }, 401);
+  }
+
+  try {
+    const snap = await adminDb.collection('users').doc(uid).get();
+    if (!snap.exists) return privateJson({ collection: [] });
+    const collection = snap.data()?.collection;
+    return privateJson({ collection: Array.isArray(collection) ? collection : [] });
+  } catch {
+    return privateJson({ error: 'Collection service is temporarily unavailable.' }, 503);
   }
 }
